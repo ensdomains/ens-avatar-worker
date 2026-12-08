@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({
   nameOwner: "0x2222222222222222222222222222222222222222" as Address,
   hcaOwner: "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A" as Address,
   certified: true,
-  implementation: "0xC940e5C5bF263C0e097054AECf73826769A72CEE" as Address,
+  implementation: "0x33A32aecf5309Da11d03bf21478e6B7c41D9F75e" as Address,
   accountId: "ens-standalone-hca.1.1.0",
   childAvailable: false,
   parentAvailable: false,
@@ -73,7 +73,7 @@ const upload = async (kind: "avatar" | "header", name = "alice.eth") => {
 beforeEach(async () => {
   Object.assign(state, {
     nameOwner: "0x2222222222222222222222222222222222222222", hcaOwner: signer.address,
-    certified: true, implementation: "0xC940e5C5bF263C0e097054AECf73826769A72CEE",
+    certified: true, implementation: "0x33A32aecf5309Da11d03bf21478e6B7c41D9F75e",
     accountId: "ens-standalone-hca.1.1.0", childAvailable: false, parentAvailable: false,
     v2Status: 1, v2Owner: zeroAddress, v2Expired: false, v2Untouched: false,
     hcaRpcFailure: false, factoryOwner: undefined,
@@ -108,7 +108,7 @@ beforeEach(async () => {
       case "accountId": return state.accountId;
       case "verifyContract": {
         if (parameters.args?.[0] !== "0x5555555555555555555555555555555555555555") return state.implementation;
-        if (state.v1Mirror) return "0xBe768b63E5fBBFBB0Ae97E9064E0002dF8001880";
+        if (state.v1Mirror) return "0x5e3F47539C2f3792a8eBF71E420F957dDf07f5DC";
         throw new ContractFunctionExecutionError(new ContractFunctionRevertedError({
           abi: verifierAbi,
           functionName: "verifyContract",
