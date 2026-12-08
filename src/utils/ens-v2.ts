@@ -3,8 +3,8 @@ import { readContract } from "viem/actions";
 import { namehash, packetToBytes } from "viem/ens";
 import type { EnsPublicClient } from "./chains";
 
-// ENSjs 5.2.5 deployments, matching the current Manager without upgrading the
-// legacy worker's ENSjs dependency or changing its V1 ownership lookup.
+// The deployments the Manager uses (Sepolia: the 2026-12-07 redeploy), pinned
+// here without upgrading the legacy worker's ENSjs dependency.
 const deployments: Record<number, { registry: Address; helper: Address; verifier: Address; wrapper: Address }> = {
   1: {
     registry: "0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2",
@@ -13,10 +13,10 @@ const deployments: Record<number, { registry: Address; helper: Address; verifier
     wrapper: "0xCF3Edb3f5501DE63B57254D910b6782eE370039B",
   },
   11155111: {
-    registry: "0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4",
-    helper: "0xd453e5Bdb62CC3beA84341B1e306319C8Ffd7DFe",
-    verifier: "0xDa70306C98E97eCe36F997a21368e53298572991",
-    wrapper: "0xBe768b63E5fBBFBB0Ae97E9064E0002dF8001880",
+    registry: "0x8883AD83d864B980E4E59616064435a3E4e13Da0",
+    helper: "0x11965C28990F0004Ee4BC83A00421Bd6E1B8e4f1",
+    verifier: "0x85dd30ad2F0aB38a1e30512Ca086F2b64c37Ec2e",
+    wrapper: "0x5e3F47539C2f3792a8eBF71E420F957dDf07f5DC",
   },
 };
 const abi = parseAbi([

@@ -10,9 +10,9 @@ const deployments: Record<number, { factory: Address; verifier: Address; impleme
     implementation: "0x116F462FA078ec0009e9b25DCd60309E70aaC4F4",
   },
   11155111: {
-    factory: "0x6Bad0176236e97b346B5Dd13BCc8325B931EE8ab",
-    verifier: "0xDa70306C98E97eCe36F997a21368e53298572991",
-    implementation: "0xC940e5C5bF263C0e097054AECf73826769A72CEE",
+    factory: "0x28Fff1372621B49A54f21b68BAa77991BA7AbF5a",
+    verifier: "0x85dd30ad2F0aB38a1e30512Ca086F2b64c37Ec2e",
+    implementation: "0x33A32aecf5309Da11d03bf21478e6B7c41D9F75e",
   },
 };
 const abi = parseAbi([
