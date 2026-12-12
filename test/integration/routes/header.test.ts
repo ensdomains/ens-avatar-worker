@@ -3,6 +3,7 @@ import * as media from "@/utils/media";
 import * as eth from "@/utils/eth";
 import * as owner from "@/utils/owner";
 import * as data from "@/utils/data";
+import * as recordPermission from "@/utils/record-permission";
 import { ModuleMock } from "@test/setup/meta";
 import { env } from "cloudflare:test";
 import { normalize } from "viem/ens";
@@ -14,6 +15,10 @@ import { sha256 } from "viem/utils";
 vi.mock("@/utils/owner", () => ({
   getOwnerAndAvailable: vi.fn(),
 }) satisfies ModuleMock<typeof owner>);
+vi.mock("@/utils/record-permission", async original => ({
+  ...await original<typeof import("@/utils/record-permission")>(),
+  getRecordPermission: vi.fn(),
+}));
 
 // Test constants
 const MOCK_NAME = "test.eth";
@@ -415,6 +420,7 @@ describe("Header Routes", () => {
         available: false,
         owner: "0x9876543210987654321098765432109876543210",
       });
+      vi.mocked(recordPermission.getRecordPermission).mockResolvedValue({ allowed: false, reason: "unsupported-resolver" });
 
       const dataURL = "data:image/jpeg;base64,test123123";
       const { res } = await uploadHeader(NORMALIZED_NAME, dataURL, "mainnet");
@@ -424,6 +430,25 @@ describe("Header Routes", () => {
 
       // Verify no upload was attempted
       expect(bucketSpy.put).not.toHaveBeenCalled();
+    });
+
+    test("uploads for a non-owner that can set the header record on the name's resolver", async () => {
+      vi.mocked(owner.getOwnerAndAvailable).mockResolvedValue({
+        available: false,
+        owner: "0x9876543210987654321098765432109876543210",
+      });
+      vi.mocked(recordPermission.getRecordPermission).mockResolvedValue({
+        allowed: true, resolver: "0x7777777777777777777777777777777777777777", caller: TEST_ACCOUNT.address,
+      });
+
+      const dataURL = "data:image/jpeg;base64,test123123";
+      const { res } = await uploadHeader(NORMALIZED_NAME, dataURL, "mainnet");
+
+      expect(res.status).toBe(200);
+      expect(recordPermission.getRecordPermission).toHaveBeenCalledWith(expect.objectContaining({
+        name: NORMALIZED_NAME, key: "header", signer: TEST_ACCOUNT.address,
+      }));
+      expect(bucketSpy.put).toHaveBeenCalled();
     });
 
     test("returns 404 when the name does not exist and is not available", async () => {
