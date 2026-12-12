@@ -11,6 +11,7 @@ import { getSupportedHcaOwner } from "@/utils/hca";
 import { dataURLToBytes, R2GetOrHead } from "@/utils/data";
 import { findAndPromoteUnregisteredMedia, MEDIA_BUCKET_KEY } from "@/utils/media";
 import { isSubname, isParentOwner } from "@/utils/subname";
+import { getRecordPermission, recordRefusalMessage } from "@/utils/record-permission";
 
 const router = createApp<NetworkMiddlewareEnv>();
 
@@ -115,7 +116,12 @@ router.put("/:name/h", clientMiddleware, vValidator("json", uploadSchema), async
       return c.text("Name not found", 404);
     }
     else if (verifiedAddress !== owner && verifiedAddress !== await getSupportedHcaOwner(client, owner)) {
-      return c.text(`Address ${verifiedAddress} is not the owner of ${name}`, 403);
+      const permission = await getRecordPermission({
+        client, name, key: "header", signer: verifiedAddress, value: c.req.url,
+      });
+      if (!permission.allowed) {
+        return c.text(recordRefusalMessage({ name, signer: verifiedAddress, key: "header", permission }), 403);
+      }
     }
   }
   // Check that user is the parent owner of the name if it is a subname and not available

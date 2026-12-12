@@ -20,7 +20,11 @@ const abi = parseAbi([
   "function verifyContract(address proxy) view returns (address)",
   "function owner() view returns (address)",
   "function accountId() view returns (string)",
+  "function deploymentSalt(address owner, address hcaImplementation, uint256 userSalt) view returns (uint256)",
+  "function predictProxyAddress(address deployer, uint256 salt) view returns (address)",
 ]);
+// Manager deploys every standalone HCA with user salt 0.
+const USER_SALT = 0n;
 
 const readSupportedHcaOwner = async (client: EnsPublicClient, hca: Address) => {
   const deployment = deployments[client.chain.id];
@@ -50,3 +54,24 @@ const readSupportedHcaOwner = async (client: EnsPublicClient, hca: Address) => {
 // uploads remain valid even if the HCA factory cannot be reached.
 export const getSupportedHcaOwner = (client: EnsPublicClient, hca: Address) =>
   readSupportedHcaOwner(client, hca).catch(() => null);
+
+const readSupportedHca = async (client: EnsPublicClient, owner: Address) => {
+  const deployment = deployments[client.chain.id];
+  if (!deployment) return null;
+  // Same cast as readSupportedHcaOwner: ensjs bundles its own viem types.
+  const publicClient = client as unknown as Client;
+  const salt = await readContract(publicClient, {
+    address: deployment.factory, abi, functionName: "deploymentSalt",
+    args: [owner, deployment.implementation, USER_SALT],
+  });
+  const hca = await readContract(publicClient, {
+    address: deployment.verifier, abi, functionName: "predictProxyAddress", args: [deployment.factory, salt],
+  });
+  // The predicted address only counts once the factory certifies it for this owner.
+  const certifiedOwner = await readSupportedHcaOwner(client, hca);
+  return certifiedOwner && isAddressEqual(certifiedOwner, owner) ? getAddress(hca) : null;
+};
+
+// The signer's own HCA, if Manager deployed one for it. Fails closed like getSupportedHcaOwner.
+export const getSupportedHca = (client: EnsPublicClient, owner: Address) =>
+  readSupportedHca(client, owner).catch(() => null);
